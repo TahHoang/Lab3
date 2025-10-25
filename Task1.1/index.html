@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Form Validator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="form-container">
+        <h2>Sign Up Form</h2>
+        <form id="signupForm">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" placeholder="Enter username (4-20 characters)">
+                <div class="error-message" id="usernameError"></div>
+            </div>
+            
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" placeholder="Enter email address">
+                <div class="error-message" id="emailError"></div>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" placeholder="Enter password (min 8 chars)">
+                <div class="error-message" id="passwordError"></div>
+            </div>
+            
+            <div class="form-group">
+                <label for="confirmPassword">Confirm Password</label>
+                <input type="password" id="confirmPassword" placeholder="Confirm your password">
+                <div class="error-message" id="confirmPasswordError"></div>
+            </div>
+            
+            <button type="submit" id="submitBtn" disabled>Sign Up</button>
+        </form>
+        <div class="success-message" id="successMessage">
+            ✓ Account created successfully!
+        </div>
+    </div>
+
+    <script>
+        // TODO: Implement validation functions
+
+        function validateUsername(username) {
+            // TODO: Check length (4-20) and alphanumeric
+            if (!username) return false;  // Empty check
+            if (username.length < 4 || username.length > 20) return false;  // Length check
+            const alphanumericRegex = /^[a-zA-Z0-9]+$/;  // Only letters and numbers
+            return alphanumericRegex.test(username);
+        }
+        
+        function validateEmail(email) {
+            // TODO: Validate email format
+            if (!email) return false;
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;  // email@domain.com pattern
+            return emailRegex.test(email);
+        }
+        
+        function validatePassword(password) {
+            // TODO: Check length >= 8, has uppercase, has number
+            if (!password) return false; // Empty check
+            if (password.length < 8) return false; // Length check; Min 8 chars
+            const hasUppercase = /[A-Z]/.test(password); // Uppercase check
+            const hasNumber = /\d/.test(password); // Number check
+            return hasUppercase && hasNumber; // Valid if both conditions met
+        }
+        
+        function validatePasswordMatch(pass1, pass2) {
+            // TODO: Compare passwords
+            if (!pass1 || !pass2) return false; // Empty check
+            return pass1 === pass2; // Check if passwords match
+        }
+
+        const validationState = {
+            username: false,
+            email: false,
+            password: false,
+            confirmPassword: false
+        };
+        
+        function showError(fieldId, message) {
+            // TODO: Display error message
+            const errorElement = document.getElementById(fieldId + 'Error');
+            const inputElement = document.getElementById(fieldId);
+            
+            errorElement.textContent = message; // Set error message
+            errorElement.classList.add('show'); // Show error message
+            inputElement.classList.remove('valid'); // Remove valid class
+            inputElement.classList.add('invalid'); // Add invalid class
+        }
+        
+        function clearError(fieldId) {
+            // TODO: Clear error and show valid state
+            const errorElement = document.getElementById(fieldId + 'Error');
+            const inputElement = document.getElementById(fieldId);
+            
+            errorElement.classList.remove('show');  // Hide it
+            inputElement.classList.remove('invalid'); // Remove invalid class
+            inputElement.classList.add('valid');  // Green border
+        }
+        
+        function validateField(fieldId) {
+            // TODO: Validate specific field and update UI
+            const field = document.getElementById(fieldId);
+            const value = field.value.trim();  // Get the input value
+            let isValid = false;
+            
+            switch(fieldId) {
+                case 'username':
+                    isValid = validateUsername(value);
+                    if (!isValid && value.length > 0) {
+                        if (value.length < 4 || value.length > 20) {
+                            showError(fieldId, 'Username must be 4-20 characters long');
+                        } else {
+                            showError(fieldId, 'Username must be alphanumeric only');
+                        }
+                    } else if (isValid) {
+                        clearError(fieldId);
+                    }
+                    break;
+                    
+                case 'email':
+                    isValid = validateEmail(value);
+                    if (!isValid && value.length > 0) {
+                        showError(fieldId, 'Please enter a valid email address');
+                    } else if (isValid) {
+                        clearError(fieldId);
+                    }
+                    break;
+                    
+                case 'password':
+                    isValid = validatePassword(value);
+                    if (!isValid && value.length > 0) {
+                        if (value.length < 8) {
+                            showError(fieldId, 'Password must be at least 8 characters');
+                        } else if (!/[A-Z]/.test(value)) {
+                            showError(fieldId, 'Password must contain at least 1 uppercase letter');
+                        } else if (!/\d/.test(value)) {
+                            showError(fieldId, 'Password must contain at least 1 number');
+                        }
+                    } else if (isValid) {
+                        clearError(fieldId);
+                    }
+                    break;
+                    
+                case 'confirmPassword':
+                    const password = document.getElementById('password').value;
+                    isValid = validatePasswordMatch(password, value);
+                    if (!isValid && value.length > 0) {
+                        showError(fieldId, 'Passwords do not match');
+                    } else if (isValid) {
+                        clearError(fieldId);
+                    }
+                    break;
+            }
+            
+            validationState[fieldId] = isValid;  // Update state
+            updateSubmitButton();  // Check if we can enable submit
+        }
+        
+        function updateSubmitButton() {
+            // TODO: Enable/disable submit button based on validation state
+            const submitBtn = document.getElementById('submitBtn');
+            // Check if ALL fields are valid
+            const allValid = Object.values(validationState).every(state => state === true);
+            submitBtn.disabled = !allValid;  // Enable only if all valid
+        }
+        
+        // TODO: Add event listeners for real-time validation
+        document.getElementById('username').addEventListener('input', () => validateField('username'));
+        document.getElementById('email').addEventListener('input', () => validateField('email'));
+        document.getElementById('password').addEventListener('input', () => {
+            validateField('password');
+            // Re-validate confirm password if it has a value
+            const confirmPassword = document.getElementById('confirmPassword');
+            if (confirmPassword.value.length > 0) {
+                validateField('confirmPassword');
+            }
+        });
+        document.getElementById('confirmPassword').addEventListener('input', () => validateField('confirmPassword'));
+        
+        document.getElementById('signupForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // TODO: Handle form submission
+            const allValid = Object.values(validationState).every(state => state === true);
+            
+            if (allValid) {
+                // Hide form and show success message
+                document.getElementById('signupForm').style.display = 'none';
+                document.getElementById('successMessage').classList.add('show');
+                
+                // Reset after 2 seconds
+                setTimeout(() => {
+                    document.getElementById('signupForm').reset();
+                    document.getElementById('signupForm').style.display = 'block';
+                    document.getElementById('successMessage').classList.remove('show');
+                    
+                    // Reset validation state
+                    Object.keys(validationState).forEach(key => {
+                        validationState[key] = false;
+                        const input = document.getElementById(key);
+                        input.classList.remove('valid', 'invalid');
+                        document.getElementById(key + 'Error').classList.remove('show');
+                    });
+                    
+                    updateSubmitButton();
+                }, 2000);
+            }
+        });
+    </script>
+</body>
+
+</html>
